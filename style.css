@@ -70,10 +70,10 @@ hr { width: 20%; height: 3px; border: 0; background: #3f51b5; }
 .log-foot input::placeholder { color: #5a6070; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (max-width: 640px) {
-  .mission summary { grid-template-columns: 1ch 1fr auto; gap: 12px; }
-  .m-id, .mission time, .m-status:not(.wip) { display: none; }
-  .m-status.wip { grid-column: 2 / -1; text-align: left; margin-top: -6px; }
-  .brief { grid-template-columns: 1fr; padding-left: 16px; }
+	.mission summary { grid-template-columns: 1ch 1fr auto; gap: 12px; }
+	.m-id, .mission time, .m-status:not(.wip) { display: none; }
+	.m-status.wip { grid-column: 2 / -1; text-align: left; margin-top: -6px; }
+	.brief { grid-template-columns: 1fr; padding-left: 16px; }
 }
 
 
@@ -95,9 +95,9 @@ hr { width: 20%; height: 3px; border: 0; background: #3f51b5; }
 .orbits:hover .ring, .orbits:hover .ring span { animation-play-state: paused; } /* hold still while reading */
 .legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; padding: 0; margin: 40px 0 0; font-size: 13px; letter-spacing: .05em; color: #889; }
 @media (max-width: 760px) {
-  .orbits { --s: calc(100vw - 32px); }
-  .ring span { font-size: 11px; gap: 4px; }
-  .sun { width: 40px; }
+	.orbits { --s: calc(100vw - 32px); }
+	.ring span { font-size: 11px; gap: 4px; }
+	.sun { width: 40px; }
 }
 
 
@@ -125,14 +125,14 @@ hr { width: 20%; height: 3px; border: 0; background: #3f51b5; }
 .footer a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #444; }
 
 @media (max-width: 760px) {
-  .hero-inner { flex-wrap: wrap-reverse; justify-content: center; max-width: 90%; padding: 96px 0 48px; }
-  .hero h1 { font-size: 40px; margin-bottom: 24px; }
-  .hero p { font-size: 1.2rem; }
-  .profile { width: 180px; }
-  .social { font-size: 36px; gap: 24px; }
-  .nav { gap: 8px 20px; }
+	.hero-inner { flex-wrap: wrap-reverse; justify-content: center; max-width: 90%; padding: 96px 0 48px; }
+	.hero h1 { font-size: 40px; margin-bottom: 24px; }
+	.hero p { font-size: 1.2rem; }
+	.profile { width: 180px; }
+	.social { font-size: 36px; gap: 24px; }
+	.nav { gap: 8px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+	html { scroll-behavior: auto; }
+	*, *::before, *::after { animation: none !important; transition: none !important; }
 }
