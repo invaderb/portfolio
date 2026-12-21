@@ -5,7 +5,7 @@
 	const earth = orbit.querySelector('.earth'), fx = orbit.querySelector('.fx'), sat = orbit.querySelector('.sat');
 	const NS = 'http://www.w3.org/2000/svg';
 	const C = 78, R = 57;                                      // earth center and radius in the 156x156 .fx viewBox (match .orbit size in CSS)
-	const BG = '#212121', INK = '#eee', LASER = '#ff4d4d';     // BG = section background, so "bites" look like missing chunks
+	const INK = 'currentColor', LASER = '#ff4d4d';
 	const HITS = 5;
 	const rnd = (a, b) => a + Math.random() * (b - a);
 	let hits = 0, busy = false;
@@ -16,7 +16,7 @@
 		parent.append(e);
 		return e;
 	};
-	const bites = el('g', {});
+	const bites = el('g', { style: 'fill: var(--bg)' }); // page background, so "bites" look like missing chunks
 
 	const flash = (e, ms) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).finished.then(() => e.remove());
 
@@ -65,7 +65,7 @@
 		const a = Math.atan2(sy - C, sx - C), ix = C + Math.cos(a) * R, iy = C + Math.sin(a) * R;
 		flash(el('line', { x1: sx, y1: sy, x2: ix, y2: iy, stroke: LASER, 'stroke-width': 3, 'stroke-linecap': 'round' }), 300);
 		flash(el('circle', { cx: ix, cy: iy, r: 6, fill: LASER }), 300);
-		el('circle', { cx: ix + Math.cos(a) * 4, cy: iy + Math.sin(a) * 4, r: rnd(11, 15), fill: BG }, bites); // chunk out of the edge
+		el('circle', { cx: ix + Math.cos(a) * 4, cy: iy + Math.sin(a) * 4, r: rnd(11, 15)}, bites); // chunk out of the edge
 		debris(ix, iy, 8, [a - .9, a + .9], [15, 40]);
 		shake(3, 200);
 		if (++hits >= HITS) setTimeout(explode, 250);
