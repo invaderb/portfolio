@@ -8,7 +8,7 @@ echo "==> Copying site to dist/"
 rm -rf dist
 rsync -a ./ dist/ \
   --exclude dist/ --exclude .git/ --exclude node_modules/ --exclude new-portfolio/ \
-  --exclude README.md --exclude build.sh --exclude .DS_Store --exclude '_*' \
+  --exclude README.md --exclude build.sh --exclude deploy.sh --exclude .gitignore --exclude .DS_Store --exclude '_*' \
   --exclude img/profile.jpg   # source photo; the site uses img/profile.webp
 
 echo "==> Minifying CSS and JS"

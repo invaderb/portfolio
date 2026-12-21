@@ -1,1 +1,4 @@
 /dist
+# contains the server address; keep it local
+/deploy.sh
+.DS_Store

@@ -80,6 +80,6 @@ npx serve dist     # optional: preview the build at http://localhost:3000
 
 `build.sh` copies the site into `dist/`, leaving out source-only files (README, `new-portfolio/`, `img/profile.jpg`). It minifies CSS and JS with esbuild and HTML with html-minifier-terser, both run through `npx`, so nothing is installed. Building needs Node; the server doesn't.
 
-Upload the **contents** of `dist/` to `/var/www/braydonharris` on the server. Remove any files there from an old version of the site first, so stale pages don't linger.
+Upload the **contents** of `dist/` to `/var/www/braydonharris` on the server. A local, git-ignored `deploy.sh` does this: it runs `build.sh`, then copies `dist/` over with `scp`. Remove any files there from an old version of the site first, so stale pages don't linger.
 
 nginx only needs a plain static `server` block with `root /var/www/braydonharris;` and `index index.html;`. The default `try_files $uri $uri/ =404;` serves `/portfolio/<slug>/` from its `index.html`.
