@@ -4,24 +4,20 @@
 :root {
 	color-scheme: light dark;
 	--bg: light-dark(#f4f5f7, #14161a);
-	--surface: light-dark(#e4e9f0, #1b1f25);   /* tech band */
+	--surface: light-dark(#e4e9f0, #1b1f25);   /* tech band, hover / open row */
 	--panel: light-dark(#fff, #0e1013);        /* mission log */
-	--panel-2: light-dark(#eef0f4, #1c1f24);   /* hover / open row */
 	--line: light-dark(#d0d4db, #2d3138);
 	--text: light-dark(#2a2f38, #eee);
 	--strong: light-dark(#000, #fff);
 	--soft: light-dark(#3a4050, #c8ccd4);
 	--muted: light-dark(#5f6675, #8a90a0);
 	--dim: light-dark(#7a8090, #6f7686);
-	--faint: light-dark(#9aa0ad, #5a6070);
-	--chip: light-dark(#dcdfe5, #2a2e35);
 	--shadow: light-dark(rgba(0, 0, 0, .08), rgba(0, 0, 0, .35));
 	--accent: #3f51b5;
 	--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-.hero { color-scheme: dark; } /* space is always night */
 html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color: var(--text); }
@@ -36,7 +32,7 @@ hr { width: 20%; height: 3px; border: 0; background: var(--accent); }
 
 /* hero + stars */
 /* bottom edge slants up to the right (~3deg), like the old skewed box */
-.hero { color: var(--text); position: relative; overflow: hidden; background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100vh); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5vw), 0 100%); }
+.hero { color-scheme: dark; /* space is always night */ color: var(--text); position: relative; overflow: hidden; background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100vh); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5vw), 0 100%); }
 .hero.full { min-height: calc(100vh - 58px); min-height: calc(100svh - 58px); /* 58px = nav height, so the nav is fully visible on load */ display: flex; align-items: center; justify-content: center; }
 .hero.slim { height: 20vh; min-height: 250px; }
 /* stars + space objects are drawn by /space.js */
@@ -82,14 +78,14 @@ hr { width: 20%; height: 3px; border: 0; background: var(--accent); }
 .mission summary::-webkit-details-marker { display: none; }
 .mission summary::before { content: "▸"; color: var(--muted); }
 .mission details[open] summary::before { content: "▾"; }
-.mission summary:hover, .mission details[open] summary { background: var(--panel-2); }
+.mission summary:hover, .mission details[open] summary { background: var(--surface); }
 .mission summary:focus-visible { outline: 1px solid var(--strong); outline-offset: -1px; }
 .m-id, .mission time, .m-tag { color: var(--muted); }
 .m-name { color: var(--strong); }
 .m-status { font-size: 12px; color: var(--dim); text-align: right; }
 .m-status.wip { color: var(--text); }
 .m-status.wip::before { content: "● "; animation: blink 1.4s steps(1) infinite; }
-.brief { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 12px 16px 18px calc(16px + 1ch + 18px); background: var(--panel-2); }
+.brief { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 12px 16px 18px calc(16px + 1ch + 18px); background: var(--surface); }
 .brief img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
 .brief p { margin: 0 0 12px; color: var(--soft); }
 .brief a { color: var(--strong); text-decoration: none; border-bottom: 1px dashed var(--muted); }
@@ -98,9 +94,9 @@ hr { width: 20%; height: 3px; border: 0; background: var(--accent); }
 .log-out:empty { display: none; }
 .log-foot { display: flex; align-items: center; gap: 1ch; padding: 8px 16px 12px; border-top: 1px solid var(--line); color: var(--muted); }
 .log-out:not(:empty) + .log-foot { border-top: 0; }
-.log-foot:focus-within { background: var(--panel-2); }
+.log-foot:focus-within { background: var(--surface); }
 .log-foot input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--strong); font: inherit; caret-color: var(--strong); outline: none; } /* focus shown by .log-foot:focus-within */
-.log-foot input::placeholder { color: var(--faint); }
+.log-foot input::placeholder { color: var(--dim); }
 @keyframes blink { 50% { opacity: 0; } }
 @media (max-width: 640px) {
 	.mission summary { grid-template-columns: 1ch 1fr auto; gap: 12px; }
@@ -155,7 +151,7 @@ hr { width: 20%; height: 3px; border: 0; background: var(--accent); }
 .feature { display: block; }
 
 .footer { display: flex; gap: 16px; justify-content: center; padding: 24px; border-top: 1px solid var(--line); }
-.footer a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--chip); }
+.footer a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--line); }
 
 @media (max-width: 760px) {
 	.hero-inner { flex-wrap: wrap-reverse; justify-content: center; max-width: 90%; padding: 96px 0 48px; }
