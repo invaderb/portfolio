@@ -1,0 +1,138 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: #212121; color: #eee; font: 16px/1.6 "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: #eee; }
+a:hover { color: #fff; }
+img { max-width: 100%; height: auto; }
+h1, h2 { font-family: Futura, "Trebuchet MS", sans-serif; font-weight: 400; }
+h2 { font-size: 24px; text-align: center; margin: 0 0 32px; }
+h3 { font-size: 15px; font-weight: 400; text-align: center; letter-spacing: .1em; }
+hr { width: 20%; height: 3px; border: 0; background: #3f51b5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+.ico { width: 1em; height: 1em; fill: currentColor; vertical-align: middle; }
+
+/* hero + stars */
+/* bottom edge slants up to the right (~3deg), like the old skewed box */
+.hero { position: relative; overflow: hidden; background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100vh); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5vw), 0 100%); }
+.hero.full { min-height: calc(100vh - 58px); min-height: calc(100svh - 58px); /* 58px = nav height, so the nav is fully visible on load */ display: flex; align-items: center; justify-content: center; }
+.hero.slim { height: 20vh; min-height: 250px; }
+/* stars + space objects are drawn by /space.js */
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.logo-link { position: absolute; top: 16px; left: 16px; z-index: 2; }
+.logo { width: 60px; fill: #eee; display: block; }
+.hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 32px; max-width: 85%; }
+.hero h1 { font-size: 50px; line-height: 1; letter-spacing: -.02em; margin: 0 0 48px; }
+.hero p { font: 200 1.7rem/1.4 Helvetica, sans-serif; margin: 0 0 48px; }
+.profile { width: 250px; border-radius: 50%; flex: none; }
+.social { list-style: none; display: flex; gap: 32px; padding: 0; margin: 0; font-size: 50px; }
+
+/* nav: sticks to the top once scrolled past the hero */
+.nav { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; padding: 16px; background: #212121; }
+.nav a { text-decoration: none; font-weight: 700; font-size: 16px; }
+.nav .ico { width: 24px; height: 24px; }
+.falcon { transform: rotate(44deg); }
+
+/* portfolio as a terminal mission log; rows are <details>, filter is CSS-only radios */
+.log { max-width: 920px; margin: 0 auto; background: #15191f; border: 1px solid #3a3f47; border-radius: 6px; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c8ccd4; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.log-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid #3a3f47; font-size: 12px; letter-spacing: .12em; color: #8a90a0; }
+.log-filter { display: flex; gap: 4px; }
+.log-filter input { position: absolute; opacity: 0; }
+.log-filter label { padding: 2px 8px; cursor: pointer; color: #8a90a0; }
+.log-filter label::before { content: "["; } .log-filter label::after { content: "]"; }
+.log-filter input:checked + label { background: #e6e6e6; color: #15191f; }
+.log-filter input:focus-visible + label { outline: 1px solid #fff; outline-offset: 2px; }
+.log:has(#f-game:checked) .mission:not(.game),
+.log:has(#f-music:checked) .mission:not(.music),
+.log:has(#f-web:checked) .mission:not(.web) { display: none; }
+.log-list { list-style: none; margin: 0; padding: 6px 0; }
+.mission summary { display: grid; grid-template-columns: 1ch 6ch 10ch 1fr 8ch 12ch; gap: 18px; align-items: center; padding: 8px 16px; cursor: pointer; list-style: none; }
+.mission summary::-webkit-details-marker { display: none; }
+.mission summary::before { content: "▸"; color: #8a90a0; }
+.mission details[open] summary::before { content: "▾"; }
+.mission summary:hover, .mission details[open] summary { background: #1d222a; }
+.mission summary:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
+.m-id, .mission time, .m-tag { color: #8a90a0; }
+.m-name { color: #fff; }
+.m-status { font-size: 12px; color: #6f7686; text-align: right; }
+.m-status.wip { color: #e6e6e6; }
+.m-status.wip::before { content: "● "; animation: blink 1.4s steps(1) infinite; }
+.brief { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 12px 16px 18px calc(16px + 1ch + 18px); background: #1d222a; }
+.brief img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid #3a3f47; }
+.brief p { margin: 0 0 12px; color: #c8ccd4; }
+.brief a { color: #fff; text-decoration: none; border-bottom: 1px dashed #8a90a0; }
+.brief a:hover { border-bottom-style: solid; }
+.log-out { padding: 8px 16px 0; border-top: 1px solid #3a3f47; color: #8a90a0; white-space: pre-wrap; }
+.log-out:empty { display: none; }
+.log-foot { display: flex; align-items: center; gap: 1ch; padding: 8px 16px 12px; border-top: 1px solid #3a3f47; color: #8a90a0; }
+.log-out:not(:empty) + .log-foot { border-top: 0; }
+.log-foot:focus-within { background: #1d222a; }
+.log-foot input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; caret-color: #fff; outline: none; } /* focus shown by .log-foot:focus-within */
+.log-foot input::placeholder { color: #5a6070; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 640px) {
+  .mission summary { grid-template-columns: 1ch 1fr auto; gap: 12px; }
+  .m-id, .mission time, .m-status:not(.wip) { display: none; }
+  .m-status.wip { grid-column: 2 / -1; text-align: left; margin-top: -6px; }
+  .brief { grid-template-columns: 1fr; padding-left: 16px; }
+}
+
+
+/* tech */
+.band { background: #182029; clip-path: polygon(0 5vw, 100% 0, 100% 100%, 0 calc(100% - 5vw)); padding: 5vw 0; }
+/* skills as planets: inner ring frontend, middle backend, outer tools */
+.orbits { --s: 560px; position: relative; width: var(--s); height: var(--s); margin: 24px auto 0; }
+.sun { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 56px; filter: drop-shadow(0 0 14px rgba(255, 255, 255, .45)); }
+.sun svg { display: block; width: 100%; fill: #eee; }
+.ring { position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); translate: -50% -50%; margin: 0; padding: 0; list-style: none; border: 1px dashed rgba(230, 230, 230, .18); border-radius: 50%; animation: spin var(--d) linear infinite; }
+.r1 { --r: calc(var(--s) * .2); --d: 50s; }
+.r2 { --r: calc(var(--s) * .34); --d: 80s; }
+.r3 { --r: calc(var(--s) * .47); --d: 120s; }
+.ring li { position: absolute; left: 50%; top: 50%; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
+/* counter-spin at the ring's speed so labels stay upright */
+.ring span { position: absolute; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; letter-spacing: .03em; color: #bbc; animation: spin var(--d) linear infinite reverse; transition: color .2s; }
+.ring span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
+.ring span:hover { color: #fff; }
+.orbits:hover .ring, .orbits:hover .ring span { animation-play-state: paused; } /* hold still while reading */
+.legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; padding: 0; margin: 40px 0 0; font-size: 13px; letter-spacing: .05em; color: #889; }
+@media (max-width: 760px) {
+  .orbits { --s: calc(100vw - 32px); }
+  .ring span { font-size: 11px; gap: 4px; }
+  .sun { width: 40px; }
+}
+
+
+/* contact */
+.contact-cols { display: flex; align-items: center; justify-content: center; gap: 64px; flex-wrap: wrap; }
+.contact ul { list-style: none; padding: 0; }
+.contact li { margin-bottom: 15px; }
+.contact li .ico { width: 32px; height: 32px; margin-right: 15px; }
+.orbit { position: relative; width: 156px; height: 156px; display: grid; place-items: center; }
+.earth { width: 120px; height: 120px; }
+.sat-orbit { position: absolute; inset: 0; animation: spin 12s linear infinite; }
+.sat { position: absolute; top: 0; right: 0; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.sat svg { width: 100%; height: 100%; }
+.sat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+/* easter egg layer (egg.js): lasers, chipped bits, debris */
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* single portfolio page */
+.single { max-width: 760px; }
+.single h1 { font-size: 36px; margin: 24px 0; }
+.feature { display: block; }
+
+.footer { display: flex; gap: 16px; justify-content: center; padding: 24px; border-top: 1px solid #333; }
+.footer a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #444; }
+
+@media (max-width: 760px) {
+  .hero-inner { flex-wrap: wrap-reverse; justify-content: center; max-width: 90%; padding: 96px 0 48px; }
+  .hero h1 { font-size: 40px; margin-bottom: 24px; }
+  .hero p { font-size: 1.2rem; }
+  .profile { width: 180px; }
+  .social { font-size: 36px; gap: 24px; }
+  .nav { gap: 8px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
