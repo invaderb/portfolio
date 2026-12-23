@@ -37,6 +37,9 @@ hr { width: 20%; height: 3px; border: 0; background: var(--accent); }
 .hero.slim { height: 20vh; min-height: 250px; }
 /* stars + space objects are drawn by /space.js */
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* arcade easter egg (arcade.js): the game canvas takes over the hero */
+.arcade-cv { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; display: block; cursor: none; touch-action: none; }
+.hero.arcade .hero-inner, .hero.arcade .sky { visibility: hidden; }
 .logo-link { position: absolute; top: 16px; left: 16px; z-index: 2; }
 .logo { width: 60px; fill: var(--text); display: block; }
 .hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 32px; max-width: 85%; }

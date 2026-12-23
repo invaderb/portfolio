@@ -19,11 +19,15 @@ Use a local server instead of opening `index.html` directly from disk. The pages
 ```
 index.html            Home: hero, mission log (portfolio), technology orbit, contact
 portfolio/<slug>/     One page per project
-style.css             All styles for the site
+blog/                 Blog index and one folder per post (add new posts to blog/index.html and sitemap.xml)
+style.css             All styles for the site, colors as CSS variables with light and dark values
 icons.svg             SVG icon sprite (Font Awesome 5 Free paths + custom icons)
+theme.js              Light/dark toggle (follows the system until clicked) and the pinned-nav logo
 space.js              Hero canvas: drifting stars and space objects on random paths
-egg.js                Easter egg (home only): click the orbiting satellite in Contact
+egg.js                Easter egg (home only): click the orbiting satellite in Contact, blast to the core
+arcade.js             Easter egg (home only): Konami code at the top turns the hero into a shooter
 term.js               Mission log prompt (home only): type a section, mission or filter
+sitemap.xml           Page list for search engines (robots.txt points to it)
 build.sh              Builds the minified site into dist/ for upload
 img/                  Images, WebP
 img/space/            Line-art sprites for the hero (ship, satellite, UFO); asteroids are drawn in code

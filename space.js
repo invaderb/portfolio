@@ -23,6 +23,7 @@
 	const totalWeight = TYPES.reduce((s, t) => s + t.weight, 0);
 
 	const INK = '#e6e6e6', BG = '#0e1219'; // same mono line style as the site icons; BG fill hides stars behind shapes
+	cv.sky = { makeRock: size => makeRock(size), sprites, INK }; // shared with the arcade easter egg (arcade.js)
 
 	// Each asteroid is unique: a lumpy outline with a few crater rings.
 	function makeRock(size) {
