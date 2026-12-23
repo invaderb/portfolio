@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://braydonharris.com/sitemap.xml

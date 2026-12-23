@@ -16,7 +16,7 @@
 			href,
 		};
 	});
-	const words = [...Object.keys(SECTIONS), ...Object.keys(FILTERS), 'help', 'ls', 'clear', ...missions.map(m => m.slug)];
+	const words = [...Object.keys(SECTIONS), ...Object.keys(FILTERS), 'help', 'ls', 'clear', 'blog', ...missions.map(m => m.slug)];
 	const history = [];
 	let hpos = 0;
 
@@ -35,9 +35,13 @@
 	function run(raw) {
 		const q = raw.trim().toLowerCase().replace(/^(open|cd|goto|go)\s+/, '');
 		if (!q) return;
-		if (q === 'help') return print('sections:  about  portfolio  tech  contact', 'filters:   all  game  music  web', 'missions:  type a name, slug or number (e.g. dustbloom, bh-005)', 'other:     ls  clear  help');
+		if (q === 'help') return print('sections:  about  portfolio  tech  contact  blog', 'filters:   all  game  music  web', 'missions:  type a name, slug or number (e.g. dustbloom, bh-005)', 'other:     ls  clear  help');
 		if (q === 'ls') return print(...missions.map(m => `${m.id.toUpperCase()}  ${m.slug}`));
 		if (q === 'clear') return out.replaceChildren();
+		if (q === 'blog') {
+			print('opening /blog...');
+			return setTimeout(() => location.href = '/blog/', 350);
+		}
 		if (SECTIONS[q]) {
 			print(`navigating to #${SECTIONS[q]}...`);
 			return document.getElementById(SECTIONS[q]).scrollIntoView({ behavior: 'smooth' });

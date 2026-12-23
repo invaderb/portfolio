@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuilding the PlayTak server in Go | Braydon Harris</title>
+<meta name="description" content="Why we rebuilt the PlayTak game server from scratch in Go, how the layered architecture works, and why it is rolling out in phases: a drop-in text protocol first, then a new JSON protocol for async games and native tournaments.">
+<meta name="author" content="Braydon Harris">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rebuilding the PlayTak server in Go">
+<meta property="og:description" content="Rebuilding the PlayTak game server from scratch in Go, byte-for-byte compatible with the old Java server, and the phased rollout to a new JSON protocol.">
+<meta property="og:url" content="https://braydonharris.com/blog/rebuilding-the-playtak-server/">
+<meta property="og:image" content="https://braydonharris.com/img/blog/playtak-rebuild.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Java to Go: the PlayTak server's layers, from transport and protocol down to session, services and storage">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://braydonharris.com/blog/rebuilding-the-playtak-server/">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/favicon-180.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script src="/space.js" defer></script>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	"headline": "Rebuilding the PlayTak server",
+	"description": "Why we rebuilt the PlayTak game server from scratch in Go, how the architecture fits together, and why it is rolling out in phases.",
+	"image": "https://braydonharris.com/img/blog/playtak-rebuild.jpg",
+	"datePublished": "2026-12-22",
+	"author": { "@type": "Person", "name": "Braydon Harris", "url": "https://braydonharris.com/" },
+	"mainEntityOfPage": "https://braydonharris.com/blog/rebuilding-the-playtak-server/",
+	"keywords": "PlayTak, Tak, Go, Golang, game server, WebSocket, JSON protocol, rewrite"
+}
+</script>
+</head>
+<body>
+<header class="hero slim">
+	<canvas class="sky" aria-hidden="true"></canvas>
+	<a href="/" class="logo-link"><svg class="logo" role="img" aria-label="Braydon Harris" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 1016"> <g> <path d="M33.1,768c0-173.8,0-345.5,0-517.3C91.3,210.1,327.2,60.7,385.8,22.4c0,126.7,0,254,0,385.5 c-17.1,11.3-114.4,76.6-114.4,76.6l114.9,77.5c0,144.5,0,288.7,0,434.6c-24-15.5-117.4-73-140.4-88.7 C222.1,891.5,58.8,782.2,33.1,768z M310,869.6V592l-104.4-65.7c0,0-73.7,49.3-109.4,73.1v130c38.7,18.1,72.7,43.9,107.7,68.1 C238.7,821.7,274,845.2,310,869.6z M94.4,517c0,0,168.3-111,215.7-142.5c0-76.1,0-150.7,0-225.8c-15.6,10.2-30.7,19-44.8,29.4 c-38.4,28.3-78.5,54.2-118.1,80.8c-16.5,11.1-33.8,20.3-51.1,29.8C96.2,361.9,94.4,439.6,94.4,517z" /> <path d="M475.4,594.2c0,120.2,0,238.9,0,359c-22.4,15.1-45.3,30.6-69.2,46.8c0-326.5,0-652.4,0-979 c23,15.3,45.2,30,69.2,46c0,147,0,294.8,0,445.1l217.1-144.9c0-51.5,0-103.2,0-154.8l68,37.6c0,173,0,345.5,0,521.3 c-20.5,12.1-43.2,25.5-69.2,40.9c0-119.9,0-235.9,0-355.4L475.4,594.2z" /> </g> </svg></a>
+
+</header>
+<nav class="nav" aria-label="Main">
+	<a href="/#about"><svg class="ico" aria-hidden="true"><use href="/icons.svg#user-astronaut"/></svg> About</a>
+	<a href="/#portfolio"><svg class="ico falcon" aria-hidden="true"><use href="/icons.svg#falcon"/></svg> Portfolio</a>
+	<a href="/#tech"><svg class="ico" aria-hidden="true"><use href="/icons.svg#microchip"/></svg> Tech</a>
+	<a href="/blog/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#terminal"/></svg> Blog</a>
+	<a href="/#contact"><svg class="ico" aria-hidden="true"><use href="/icons.svg#compact-disc"/></svg> Contact</a>
+</nav>
+<main>
+<article class="wrap single post">
+	<header class="post-head">
+		<p class="post-meta"><a href="/blog/">Blog</a> · <time datetime="2026-12-22">December 22, 2026</time> · Braydon Harris</p>
+		<h1>Rebuilding the PlayTak server</h1>
+	</header>
+	<img class="feature" style="view-transition-name: post-playtak-rebuild" src="/img/blog/playtak-rebuild.webp" width="1200" height="630" alt="Java to Go: the new PlayTak server's layers, transport, protocol, session, services and storage">
+
+	<p>I took over maintaining PlayTak about four years ago, and since then I’ve mostly made small, iterative changes to the backend. I’ve added features like rematch requests and a list of who’s online, and fixed bugs along the way. Other notable changes included moving the game history API from Ruby to Node.js, adding search filters requested by the community, and rebuilding the rating script as part of the NestJS app.</p>
+	<p>What I couldn’t do was find the time it would have taken to rebuild the server. LLMs have changed that. Much larger features and requests now take far less time to implement, so I can drive the architecture and coding standards and build them with AI’s help.</p>
+	<p>It’s been a long time coming, but we’ve finally rebuilt the <a href="https://playtak.com" target="_blank" rel="noopener">PlayTak</a> game server from scratch in Go! If we’ve done it right, the community won’t notice a thing at first. The new server speaks the same text protocol as the old Java one, byte for byte, so no player or bot has to change anything on day one. The fun part comes later, when a new JSON protocol makes async games and native tournaments possible.</p>
+	<p>In this post I’ll walk through why we started over, why we picked Go, how the code fits together, and why we’re rolling it out in phases instead of all at once.</p>
+
+	<h2>Reasons for the rebuild</h2>
+	<p>The Java server, originally built by <a href="https://github.com/chaitu236" target="_blank" rel="noopener">Chaitanya Vadrevu</a>, has kept PlayTak running for 11 years. But between its design choices and years of patches, the features players ask for have become really hard to add.</p>
+	<p>The big one was that a player was one connection. The <code>Player</code> class held auth, session and database access in one object, tied to a single client. Playing two games at once, or staying logged in on a phone and a laptop, couldn’t be done without untangling that.</p>
+	<p>Each connection also got its own thread, with blocking I/O. That works for today’s player count, but it doesn’t scale well past a few hundred connections.</p>
+	<p>Then there was the code itself. The WebSocket code was hand-rolled (raw TCP, manual frame parsing), commands went through one long chain of regular expressions, and transport, protocol and game logic were all mixed together. The text protocol wasn’t any easier to extend: it’s positional and un-versioned, so every addition risked breaking a client somewhere.</p>
+	<p>Async games and tournaments both run into the same two walls: a player has to be separate from a connection, and the protocol has to be able to grow. Patching that into the old code would have meant touching nearly everything. At that point it made more sense to start fresh from the ground up and treat the old server’s behavior as the spec.</p>
+
+	<h2>Why Go</h2>
+	<p>Go is simple, and it fits a server whose whole job is holding many connections open and running many games at once.</p>
+	<ul>
+		<li><strong>Goroutines are cheap.</strong> Each connection gets one goroutine reading and one writing, and each game gets one goroutine that owns its board, clocks and timers. Thousands of these cost little memory, where thousands of OS threads would not.</li>
+		<li><strong>One owner per game, no locks.</strong> The Java server guarded each game with locks. In Go, players’ sessions send a game commands over channels and wait for the reply, so only one goroutine ever touches a game’s state.</li>
+		<li><strong>A single binary.</strong> It runs under systemd on a small VPS, with no runtime to install.</li>
+		<li><strong>A strong standard library.</strong> HTTP, TLS, structured logging and testing come built in. That leaves just five direct dependencies: a pure-Go SQLite driver, bcrypt, a WebSocket library, a rate-limiting library and an .env loader. Using a pure-Go SQLite driver also means we don’t need CGO to build the server.</li>
+		<li><strong>Readable for contributors.</strong> People come and go on a volunteer project, and Go code tends to look the same whoever wrote it.</li>
+	</ul>
+	<p>I did look at Rust as well, and it definitely has its strengths, with memory safety and speed at the top of the list. What put me off was the compile times, and that Rust code isn’t the prettiest or easiest to read. We also have quite a few bots already written in Go, so sticking with it means less cognitive switching. In the end, I just prefer working in Go.</p>
+
+	<h2>Architecture</h2>
+	<p>The server is built in layers, and each one only talks to the one below it: transport, protocol, session, services and storage.</p>
+	<p>The easiest way to see how they fit is to follow a single move. It arrives over telnet or WebSocket, and the protocol layer parses it into a typed command. The session passes the command to the relevant game over a channel. Each game runs in its own goroutine, which checks the move against the rules, updates the board and clocks, and sends out events. The protocol layer then formats those events for each connected client.</p>
+	<p>The game only ever sees typed commands, never text or JSON, so adding a second protocol doesn’t touch it.</p>
+	<p>The code is organized the same way, with one folder per job and each one named for what it does. It’s all open source in the <a href="https://github.com/USTakAssociation/playtak-api" target="_blank" rel="noopener">playtak-api repo</a>.</p>
+
+	<h2>The phased rollout</h2>
+	<p>It’s tempting to switch everything over at once, but we’re going in phases so that each step can be tested and, if needed, rolled back on its own. Players and bot authors don’t have to change anything until the phase where their client moves.</p>
+	<figure class="phases">
+		<figcaption><strong>Each phase ships on its own; new features wait until clients speak JSON</strong><span>From the Java server to new features, in order</span></figcaption>
+		<ol>
+			<li><small>Phase 1</small><b>Text protocol</b><span>Drop-in for Java: same output, same databases</span><em class="done">Built and in beta</em></li>
+			<li><small>Phase 2</small><b>Ratings in Go</b><span>Game history API and rating job move into Go</span><em class="done">Built and in beta</em></li>
+			<li class="now"><small>Phase 3</small><b>JSON protocol</b><span>v1.0 spec final, several sessions per player</span><em class="next">Next</em></li>
+			<li><small>Phase 4</small><b>Clients move</b><span>playtak-ui and the bots switch to JSON</span><em>Later</em></li>
+			<li><small>Phase 5 and on</small><b>New features</b><span>Tournaments (1.1), async games, integrity service</span><em>Later</em></li>
+		</ol>
+	</figure>
+	<p>Replacing the server and changing the protocol at the same time would make any bug hard to place, and would force every client to update on launch day. Doing the server first, with nothing visible changing, proves the new code against real traffic before anything new is built on it.</p>
+
+	<h2>Phase 0: pretesting</h2>
+	<p>Before the new server could replace the old one, we needed to pin down exactly what the old one does. We set up a full test suite in Go and ran it against the Java server first. The new Go server is then tested against that same suite, which is how we make sure its output matches byte for byte.</p>
+
+	<h2>Phase 1: a drop-in replacement</h2>
+	<p>The goal for the first release is to be boring: change the server and nothing else. Every client, bot and script that talks to the PlayTak server today should keep working without any changes.</p>
+	<p>This meant treating the Java server’s behavior as the spec:</p>
+	<ul>
+		<li><strong>Byte-for-byte output.</strong> The text protocol formatter produces exactly the strings Java did, for every message and every protocol version. Clients parse those lines with their own regular expressions, so even a changed space could break one.</li>
+		<li><strong>A compatibility test suite.</strong> A separate suite drives the server over telnet and WebSocket the way real clients do: logging in, posting seeks, playing games, chatting, moderating. It has 153 tests, and it has to pass after every change.</li>
+		<li><strong>The same data.</strong> The server uses the existing databases and schema, the same bcrypt password hashes, and the same rating formula when a game starts, so nobody has to reset anything.</li>
+		<li><strong>The text protocol is frozen.</strong> From here on it gets fixes, not features. Everything new goes to JSON, so we never have to keep two feature sets in step.</li>
+	</ul>
+	<p>A few things did change, where Java’s behavior was a bug rather than a contract: a player who disconnects can now lose on time, WebSocket connections close with proper close codes, and logins are rate-limited per IP and per username. Phase 1 also adds a REST API for logging in, registering and resetting passwords, which the JSON protocol builds on.</p>
+	<p>One known catch: a few passwords with non-ASCII characters were stored oddly by the Java server and won’t match. Players affected can reset their password by email.</p>
+
+	<h2>Phase 2: ratings in Go</h2>
+	<p>Phase 2 brings the game history API and rating job into the Go server. Both have already been implemented. Before this, both ran outside the server and read the same databases. One reason for merging them was to prevent write lockouts. SQLite lets only one connection write to a database at a time, so two programs writing at once could make one of them fail with “database is locked”. Now the game history API runs inside the server, and the rating job takes its write lock as soon as it starts. The server’s writes wait their turn, up to five seconds, instead of failing.</p>
+
+	<h2>Phase 3: the JSON protocol</h2>
+	<p>Phase 3 introduces the JSON protocol, which runs next to the text one. The version 1.0 spec is complete. Community review closed in December 2026 after a month without further feedback.</p>
+	<p>It’s easier to parse in any language, it’s versioned so it can grow without breaking older clients, and a player is no longer tied to a single connection. Bots and the web client use the same commands and events, too. The details can be found in the <a href="https://github.com/USTakAssociation/playtak-api/blob/dev/tak-server/docs/json-protocol.md" target="_blank" rel="noopener">JSON protocol spec</a>.</p>
+	<p>Text and JSON players share one server, one seek list and one game list. With v1 a text client and a JSON client can play each other, and we test that in both directions.</p>
+	<p>The text protocol stays for as long as clients use it. Moving clients over is its own step: playtak-ui and the existing bots switch to JSON after the server supports it.</p>
+	<figure>
+		<img loading="lazy" src="/img/playtak.webp" width="1600" height="1206" alt="The PlayTak web client at playtak.com, which moves from the text protocol to JSON in phase 4">
+		<figcaption>playtak-ui, the web client at playtak.com. It moves to JSON in phase 4.</figcaption>
+	</figure>
+
+	<h2>What JSON opens up</h2>
+	<p>With JSON in place, we can start on the next two big features: native tournaments and async games.</p>
+	<h3>Native tournaments</h3>
+	<p>Native tournaments mean organizers set up a tournament on PlayTak itself, players start their games from the tournament page, and results come in without anyone collecting them.</p>
+	<ul>
+		<li><strong>A separate tournament service</strong> runs them: formats, pairings, standings and scheduling. The game server only plays the games. It’s its own Go program with its own database, so deploying it never restarts a live game, and everything it does is in a public API the community can build on.</li>
+		<li><strong>Players start their games from the tournament page.</strong> The game is created with the right opponent and settings, so there’s nothing to set up by hand.</li>
+		<li><strong>Results come in automatically</strong>, and the USTA board publishes them on ustak.org.</li>
+		<li><strong>Fair-play rules live in the server.</strong> A tournament game can’t start while either player has another game going, and during it the player can’t start or seek another game. A disconnected player gets 15 minutes to reconnect. Tournament games are always rated, and guests and bots can’t play them.</li>
+	</ul>
+	<p>The tournament additions to the protocol are version 1.1. They only add things, so they don’t hold up 1.0.</p>
+	<p>We considered blocking a tournament player’s IP address/username from opening other connections, and decided against it. Campus networks, households and mobile carriers routinely put many honest players behind one IP, and a cheater can switch networks in seconds. Suspicious play is instead left to a planned integrity service that looks at the moves themselves.</p>
+	<h3>Async games</h3>
+	<p>Async games let a game run over days, with each player moving when they have time. They need things the old server couldn’t do:</p>
+	<ul>
+		<li>The full game state stored in the database, not only the move list, so a game survives a restart and resumes whenever a player comes back.</li>
+		<li>Clocks that work per move rather than per second.</li>
+		<li>A notification when it’s your turn.</li>
+		<li>One player in several games at once, from several devices.</li>
+	</ul>
+	<p>The last two depend on the JSON protocol and on games belonging to the player. The one-goroutine-per-game design was chosen with this in mind, because async games keep many games alive at once. Async games are a later release: the architecture is ready for them, but phase 3 doesn’t ship them.</p>
+
+	<h2>What’s next and how to help</h2>
+	<p>The text-protocol server and ratings in Go are built and currently in beta. Once both are in production, I’ll start on the JSON protocol. The order from here is:</p>
+	<ol>
+		<li>Add the JSON protocol next to the text one in the follow-up release.</li>
+		<li>Move playtak-ui and the existing USTA bots to JSON and build out multiple-game support.</li>
+		<li>New features: native tournaments (protocol 1.1), async games and the integrity service.</li>
+	</ol>
+	<p>Ways to help:</p>
+	<ul>
+		<li><strong>Bot and client authors:</strong> read the <a href="https://github.com/USTakAssociation/playtak-api/blob/dev/tak-server/docs/json-protocol.md" target="_blank" rel="noopener">JSON protocol spec</a>. It’s final, so you can start building against it now.</li>
+		<li><strong>Tournament organizers:</strong> the <a href="https://github.com/USTakAssociation/playtak-api/blob/dev/tak-server/docs/tournaments.md" target="_blank" rel="noopener">tournament design</a> is open for comments.</li>
+		<li><strong>Developers:</strong> the server is open source in <a href="https://github.com/USTakAssociation/playtak-api" target="_blank" rel="noopener">playtak-api</a>. Issues and pull requests are welcome.</li>
+		<li>Join the <a href="https://discord.gg/2xEt42X" target="_blank" rel="noopener">Tak Discord community</a>.</li>
+	</ul>
+	<p class="post-foot"><a href="/blog/">← All posts</a> · <a href="/portfolio/playtak/">PlayTak project page</a></p>
+</article>
+</main>
+<footer class="footer">
+	<a href="//instagram.com/bcreature" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true"><use href="/icons.svg#instagram"/></svg></a>
+	<a href="//youtube.com/braydonharris" target="_blank" rel="noopener" aria-label="YouTube"><svg class="ico" aria-hidden="true"><use href="/icons.svg#youtube"/></svg></a>
+</footer>
+</body>
+</html>
